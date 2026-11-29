@@ -41,4 +41,7 @@ echo "=== running tests ==="
     com.quotebrowser.app.tests.KidSafeMaskTest \
     com.quotebrowser.app.tests.TextUtilsTest \
     com.quotebrowser.app.tests.ShareUtilsTest \
-    com.quotebrowser.app.tests.QuoteCleanBreaksTest
+    com.quotebrowser.app.tests.QuoteCleanBreaksTest \
+    com.quotebrowser.app.tests.CleanDisplayTextTest \
+    com.quotebrowser.app.tests.AutoTaggerTest \
+    com.quotebrowser.app.tests.ExportFormatTest

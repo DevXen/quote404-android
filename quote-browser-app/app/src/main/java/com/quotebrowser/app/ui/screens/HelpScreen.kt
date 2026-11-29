@@ -45,6 +45,14 @@ private data class ChangelogEntry(val version: String, val items: List<String>)
 
 private val CHANGELOG = listOf(
     ChangelogEntry(
+        "1.90.1", listOf(
+            "Timestamps like [9:05 PM] (with a space before PM) are now stripped along with the other timestamp formats",
+            "Fixed a rare Clean mode crash — one specific text-hash combination in billions could pick an invalid substitute",
+            "The Sticker packs row in Export has a proper sticker icon, and the wide-screen \"tap a quote\" placeholder text is centered",
+            "Under the hood: the automated test suite grew from 50 to 77 tests, now covering the display pipeline itself (line endings, timestamp stripping, paragraph breaks), the auto-tagger, and the text export format"
+        )
+    ),
+    ChangelogEntry(
         "1.90.0", listOf(
             "Sticker packs are here (Export → Sticker packs): turn the current database's favorites into a pack of 512x512 sticker images — up to 30, WhatsApp's per-pack cap — and share the pack as a ZIP (stickers + tray icon + manifest) that sticker-importer apps can load into WhatsApp, Telegram, and other messengers. Stickers follow your Clean mode / Kid-safe settings",
             "Under the hood: Quote404 now has an automated test suite (50 unit tests over the text pipeline — Clean mode, the Kid-safe mask, share formatting, username stripping, the length filter, and line-break handling) that runs on every release build"

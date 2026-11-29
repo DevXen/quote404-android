@@ -7,6 +7,24 @@
 > listed. Dozens of intermediate builds shipped between the milestones below;
 > the surviving APKs are the ground truth for what each version contained.
 
+## v1.90.1 — 2026-11-29 (versionCode 189)
+
+- **Fix:** timestamps like `[9:05 PM]` (space before AM/PM) are now
+  stripped like the other formats — the regex only allowed the marker
+  glued to the digits. Found by a new failing unit test.
+- **Fix:** a latent Clean mode crash — the substitute pick used
+  `abs(hash) % size`; `abs(Int.MIN_VALUE)` stays negative, so one hash
+  chain in ~2^32 would index negatively. Now `Math.floorMod`.
+- **Polish:** Sticker packs row in Export uses a sticker icon (was the
+  download icon); the dual-pane "Tap a quote to read it here"
+  placeholder text is centered.
+- **Tests:** suite grew 50 → **77 tests, all passing**, run against the
+  exact classes packaged into this APK. New coverage: the
+  cleanDisplayText pipeline itself (line endings, U+FFFD stripping,
+  timestamp formats, IRC/slash breaks, paragraph separation), the
+  AutoTagger, the .txt export format, TTS nick cleaning, and
+  DisplayPrefs break mapping.
+
 ## v1.90.0 — 2026-11-28 (versionCode 188)
 
 - **Sticker packs (new feature):** Export → Sticker packs builds a pack

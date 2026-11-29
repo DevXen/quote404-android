@@ -125,8 +125,14 @@ fun applyCleanMode(text: String): String {
     return CleanModeRegex.replace(text) { m ->
         val word = m.value
         val options = CLEAN_SUBSTITUTES[word.lowercase()] ?: return@replace word
+        // floorMod, not abs() % size: abs(Int.MIN_VALUE) stays negative,
+        // which would make the index negative and crash the display path
+        // for the one hash chain in 2^32 that lands on it.
         val pick = options[
-            kotlin.math.abs(textSeed * 31 + occurrence * 131 + word.lowercase().hashCode()) % options.size
+            Math.floorMod(
+                textSeed * 31 + occurrence * 131 + word.lowercase().hashCode(),
+                options.size
+            )
         ]
         occurrence++
         matchCase(word, pick)

@@ -104,7 +104,7 @@ fun stripTimestamps(text: String): String =
     TimestampRegex.replace(text, "")
 
 internal val TimestampRegex =
-    Regex("(?m)(?:^|(?<=[\\s:]))\\[\\d{1,2}:\\d{2}(?::\\d{2})?(?:[aApP][mM])?\\][ \\t]*")
+    Regex("(?m)(?:^|(?<=[\\s:]))\\[\\d{1,2}:\\d{2}(?::\\d{2})?(?:\\s*[aApP][mM])?\\][ \\t]*")
 
 // ---------------------------------------------------------------------------
 // Full display pipeline

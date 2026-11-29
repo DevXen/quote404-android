@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.EmojiEmotions
 import androidx.compose.material.icons.filled.PlaylistAddCheck
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -73,7 +74,7 @@ fun ExportHubScreen(
                     HubRow(
                         title = "Sticker packs",
                         subtitle = "Turn favorites into 512x512 sticker packs for messaging apps.",
-                        icon = Icons.Filled.Download,
+                        icon = Icons.Filled.EmojiEmotions,
                         onClick = onStickersClick
                     )
                 }

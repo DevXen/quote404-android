@@ -1638,7 +1638,9 @@ fun AppNav(
                                                 style = MaterialTheme.typography
                                                     .titleMedium,
                                                 color = MaterialTheme.colorScheme
-                                                    .onSurfaceVariant
+                                                    .onSurfaceVariant,
+                                                textAlign = androidx.compose.ui.text
+                                                    .style.TextAlign.Center
                                             )
                                             Text(
                                                 text = "The list stays put while " +
@@ -1647,7 +1649,9 @@ fun AppNav(
                                                 style = MaterialTheme.typography
                                                     .bodyMedium,
                                                 color = MaterialTheme.colorScheme
-                                                    .onSurfaceVariant
+                                                    .onSurfaceVariant,
+                                                textAlign = androidx.compose.ui.text
+                                                    .style.TextAlign.Center
                                             )
                                         }
                                     } else {

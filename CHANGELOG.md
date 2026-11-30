@@ -7,6 +7,27 @@
 > listed. Dozens of intermediate builds shipped between the milestones below;
 > the surviving APKs are the ground truth for what each version contained.
 
+## v1.92.0 — 2026-11-30 (versionCode 190)
+
+- **New: Year in Quotes** (Export → Year in Quotes): your reading year in
+  numbers — quotes read, different quotes, reading days, longest daily
+  streak, favorites added, most-read database, a reads-by-month bar chart,
+  and your most-read quote (tap it to open it). Year chips switch between
+  years that have reading history; a year with no reading shows a friendly
+  empty state, and a history that starts mid-year says so.
+- **Shareable recap card:** "Share my recap card" renders a 1080×1350 image
+  card with the year's headline stats and the standing Quote404 footer.
+- Built entirely on the existing view log (`history_views`) and favorites
+  timestamps — no schema change, no migration. Aggregation lives in the
+  pure, unit-tested `YearStats` object; new MetaDao range queries feed it.
+- **Tests: 77 → 85, all passing** (new `YearStatsTest`, 8 tests: streaks
+  across gaps and month boundaries, same-day dedupe, month bucketing,
+  busiest month, empty input).
+- Build tooling: `apkbuild/build_finish.sh` added — a finish-only variant
+  of build.sh that reuses kapt's generated sources, so a build killed
+  mid-compile (a rough night of host restarts/OOM kills) can resume at the
+  full-compile step instead of starting over.
+
 ## v1.90.1 — 2026-11-29 (versionCode 189)
 
 - **Fix:** timestamps like `[9:05 PM]` (space before AM/PM) are now

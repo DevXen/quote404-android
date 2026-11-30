@@ -19,6 +19,12 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  * never loses them.
  */
 
+/** v1.92 Year in Quotes projection: view count for one database. */
+data class DbViewCount(val dbId: String, val c: Int)
+
+/** v1.92 Year in Quotes projection: the most-viewed quote of a range. */
+data class TopViewedQuote(val dbId: String, val number: Int, val c: Int)
+
 @Entity(tableName = "favorites", primaryKeys = ["dbId", "number"])
 data class Favorite(
     val dbId: String,
@@ -159,6 +165,25 @@ interface MetaDao {
 
     @Query("DELETE FROM history_views WHERE dbId = :dbId AND number = :number")
     suspend fun removeHistoryViews(dbId: String, number: Int)
+
+    // ---- Year in Quotes (v1.92) ----
+    @Query("SELECT viewedAt FROM history_views WHERE viewedAt >= :start AND viewedAt < :end ORDER BY viewedAt ASC")
+    suspend fun viewTimestampsInRange(start: Long, end: Long): List<Long>
+
+    @Query("SELECT COUNT(*) FROM (SELECT DISTINCT dbId, number FROM history_views WHERE viewedAt >= :start AND viewedAt < :end)")
+    suspend fun distinctQuotesInRange(start: Long, end: Long): Int
+
+    @Query("SELECT dbId, COUNT(*) AS c FROM history_views WHERE viewedAt >= :start AND viewedAt < :end GROUP BY dbId ORDER BY c DESC")
+    suspend fun viewCountsByDbInRange(start: Long, end: Long): List<DbViewCount>
+
+    @Query("SELECT dbId, number, COUNT(*) AS c FROM history_views WHERE viewedAt >= :start AND viewedAt < :end GROUP BY dbId, number ORDER BY c DESC LIMIT 1")
+    suspend fun topViewedInRange(start: Long, end: Long): TopViewedQuote?
+
+    @Query("SELECT COUNT(*) FROM favorites WHERE addedAt >= :start AND addedAt < :end")
+    suspend fun favoritesAddedInRange(start: Long, end: Long): Int
+
+    @Query("SELECT DISTINCT CAST(strftime('%Y', viewedAt / 1000, 'unixepoch', 'localtime') AS INTEGER) FROM history_views ORDER BY 1 DESC")
+    suspend fun viewYears(): List<Int>
 
     // ---- seen quotes (reading stats) ----
     @Insert(onConflict = OnConflictStrategy.IGNORE)

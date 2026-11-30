@@ -169,6 +169,7 @@ import com.quotebrowser.app.ui.screens.QuoteListsScreen
 import com.quotebrowser.app.ui.screens.RatingGuessScreen
 import com.quotebrowser.app.ui.screens.ExportHubScreen
 import com.quotebrowser.app.ui.screens.StickerPacksScreen
+import com.quotebrowser.app.ui.screens.YearInQuotesScreen
 import com.quotebrowser.app.ui.screens.GameScreen
 import com.quotebrowser.app.ui.screens.HelpScreen
 import com.quotebrowser.app.ui.screens.HistoryScreen
@@ -288,6 +289,7 @@ private object Routes {
     const val SPEAKER_VOICES = "speaker_voices"
     const val EXPORT_HUB = "export_hub"
     const val STICKERS = "stickers"
+    const val YEAR = "year"
     const val OCR_IMPORT = "ocr_import"
     // v1.53: ambient mode + dedicated On-this-day screen.
     const val AMBIENT = "ambient"
@@ -2121,6 +2123,9 @@ fun AppNav(
                     onBack = { navController.popBackStack() },
                     onStickersClick = {
                         navController.navigate(Routes.STICKERS)
+                    },
+                    onYearClick = {
+                        navController.navigate(Routes.YEAR)
                     }
                 )
             }
@@ -2128,6 +2133,13 @@ fun AppNav(
                 StickerPacksScreen(
                     manager = manager,
                     onBack = { navController.popBackStack() }
+                )
+            }
+            composable(Routes.YEAR) {
+                YearInQuotesScreen(
+                    manager = manager,
+                    onBack = { navController.popBackStack() },
+                    onOpenQuote = { dbId, number -> openQuote(dbId, number) }
                 )
             }
             composable(Routes.NOTES) {

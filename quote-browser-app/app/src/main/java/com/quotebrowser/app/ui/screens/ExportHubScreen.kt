@@ -7,6 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.EmojiEmotions
+import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.PlaylistAddCheck
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -29,7 +30,8 @@ fun ExportHubScreen(
     onExportClick: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    onStickersClick: (() -> Unit)? = null
+    onStickersClick: (() -> Unit)? = null,
+    onYearClick: (() -> Unit)? = null
 ) {
     Scaffold(
         modifier = modifier,
@@ -68,6 +70,16 @@ fun ExportHubScreen(
                     icon = Icons.Filled.Download,
                     onClick = onExportClick
                 )
+            }
+            if (onYearClick != null) {
+                item {
+                    HubRow(
+                        title = "Year in Quotes",
+                        subtitle = "Your reading year in numbers, plus a shareable recap card.",
+                        icon = Icons.Filled.Insights,
+                        onClick = onYearClick
+                    )
+                }
             }
             if (onStickersClick != null) {
                 item {

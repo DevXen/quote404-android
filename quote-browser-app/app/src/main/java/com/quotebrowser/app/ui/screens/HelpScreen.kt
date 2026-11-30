@@ -45,6 +45,13 @@ private data class ChangelogEntry(val version: String, val items: List<String>)
 
 private val CHANGELOG = listOf(
     ChangelogEntry(
+        "1.92.0", listOf(
+            "Year in Quotes is here (Export → Year in Quotes): your reading year in numbers — quotes read, different quotes, reading days, longest streak, favorites added, your most-read database, a reads-by-month chart, and your most-read quote (tap it to open it)",
+            "Share my recap card: the Year in Quotes screen renders a shareable image card with your headline stats",
+            "Years are picked from your actual reading history; a year with no reading yet shows a friendly empty state instead of zeros"
+        )
+    ),
+    ChangelogEntry(
         "1.90.1", listOf(
             "Timestamps like [9:05 PM] (with a space before PM) are now stripped along with the other timestamp formats",
             "Fixed a rare Clean mode crash — one specific text-hash combination in billions could pick an invalid substitute",
@@ -1071,6 +1078,14 @@ private val HELP_SECTIONS = listOf(
             "Checkboxes before sharing: Quote number, Rating, Web address (adds the quote's source URL), Colorize nicknames, IRC line breaks (\" \\\" separators), and Dialogue line breaks (one line per speaker).",
             "Multi-quote strip: long-press quotes to select several, then share them as one tall image.",
             "Branding: every exported image and slideshow video carries the Quote404 logo — just above the quote on designed cards, stats cards, and video frames, and in a slim plate flush against the top on Quote-theme cards, strips, and folder PNG exports. The \"Funny quotes from everywhere.\" line under the logo is drawn as crisp text so it reads."
+        )
+    ),
+    HelpSection(
+        "Year in Quotes", listOf(
+            "Export → Year in Quotes recaps your reading year: quotes read, different quotes, reading days, your longest daily streak, favorites added, your most-read database, a reads-by-month chart, and your most-read quote (tap it to jump to it).",
+            "Use the year chips to switch years — only years with reading history are listed. If your history starts mid-year, the recap says so; reading before the view log existed (pre-v1.53) isn't counted.",
+            "\"Share my recap card\" renders a picture card with your headline numbers that you can send anywhere.",
+            "Everything is computed on-device from your view history; clearing your history clears the recap too."
         )
     ),
     HelpSection(

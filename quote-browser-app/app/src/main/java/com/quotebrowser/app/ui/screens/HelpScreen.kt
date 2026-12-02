@@ -45,6 +45,12 @@ private data class ChangelogEntry(val version: String, val items: List<String>)
 
 private val CHANGELOG = listOf(
     ChangelogEntry(
+        "1.92.1", listOf(
+            "Save a quote as a picture: the Share dialog now has \"Save image to phone\" — it saves the same card image Share would send into Pictures/Quote404 in your gallery, no share sheet involved",
+            "The card style picker's preview also has a Save button next to Share, so a designed card can be kept on the phone straight from the preview"
+        )
+    ),
+    ChangelogEntry(
         "1.92.0", listOf(
             "Year in Quotes is here (Export → Year in Quotes): your reading year in numbers — quotes read, different quotes, reading days, longest streak, favorites added, your most-read database, a reads-by-month chart, and your most-read quote (tap it to open it)",
             "Share my recap card: the Year in Quotes screen renders a shareable image card with your headline stats",
@@ -1073,6 +1079,7 @@ private val HELP_SECTIONS = listOf(
         "Sharing quotes", listOf(
             "Tap the share icon just left of the heart — in the row of icons right under the card header — or ⋯ → Share — on any quote: send it as plain text, or tap \"Share as designed image…\" for a picture card.",
             "Tapping a card style shows a full preview of the exact image first — check it, then Share to send it or Back to pick another style. What you see is what gets shared.",
+            "Just want the picture on your phone? \"Save image to phone\" in the Share dialog (and Save in the card preview) writes the same PNG into Pictures/Quote404 in your gallery — no sharing involved.",
             "\"Quote theme\" renders the card in the quote's database site style (bash.org looks like bash.org) — full-bleed like the on-screen card, minus the buttons. It always includes the quote number and rating, the site name in the footer, and the Quote404 logo in a slim plate flush above the header.",
             "Designed styles (Quote404, DevXen, Midnight, and more) put the Quote404 logo just above the quote — logo and quote are one centered group — with the quote number top-right and the database name in the footer.",
             "Checkboxes before sharing: Quote number, Rating, Web address (adds the quote's source URL), Colorize nicknames, IRC line breaks (\" \\\" separators), and Dialogue line breaks (one line per speaker).",

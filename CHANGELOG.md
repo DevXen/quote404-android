@@ -7,6 +7,22 @@
 > listed. Dozens of intermediate builds shipped between the milestones below;
 > the surviving APKs are the ground truth for what each version contained.
 
+## v1.92.1 — 2026-12-01 (versionCode 191)
+
+- **New: save a quote card as a picture on the phone.** The Share dialog
+  gains "Save image to phone": it writes the same PNG Share would send
+  into **Pictures/Quote404** in the gallery — no share sheet, nothing
+  leaves the device. With a site ("Quote theme") card selected it saves
+  directly; otherwise it opens the style picker, whose preview now has a
+  **Save** button next to Share that saves the exact previewed card and
+  leaves the preview open.
+- Implementation: `writeBitmapToGallery` (MediaStore on API 29+, no
+  permission needed; media-scanner fallback below) plus
+  `renderAndSaveQuoteCard` / `renderAndSaveSiteQuoteCard` mirroring the
+  share paths, so a saved card is pixel-identical to a shared one.
+- Tests: 85/85 passing (no new tests — the gallery write is Android-only;
+  rendering is covered by the existing suite's paths).
+
 ## v1.92.0 — 2026-11-30 (versionCode 190)
 
 - **New: Year in Quotes** (Export → Year in Quotes): your reading year in

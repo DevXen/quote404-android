@@ -167,6 +167,7 @@ import com.quotebrowser.app.data.Quote
 import com.quotebrowser.app.data.SourcedQuote
 import com.quotebrowser.app.ui.copyQuote
 import com.quotebrowser.app.ui.shareQuote
+import com.quotebrowser.app.ui.renderAndSaveSiteQuoteCard
 import com.quotebrowser.app.ui.renderAndShareSiteQuoteCard
 import com.quotebrowser.app.ui.rememberNoveltyExportLocals
 import com.quotebrowser.app.ui.PersonalRatingStars
@@ -3820,6 +3821,43 @@ fun ShareOptionsDialog(
                     Icon(Icons.Filled.Image, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
                     Text("Share as designed image…")
+                }
+                // v1.92.1: keep the card as a picture on the phone —
+                // saves the same image Share would send, to
+                // Pictures/Quote404, without the share sheet. With a
+                // site card selected it saves directly; otherwise it
+                // opens the style picker, whose preview has Save too.
+                OutlinedButton(
+                    onClick = {
+                        if (shareAsCard && siteCardAvailable) {
+                            shareScope.launch {
+                                renderAndSaveSiteQuoteCard(
+                                    context, quote, siteStyle,
+                                    includeNumber = true,
+                                    includeRating = true,
+                                    includeUrl = includeUrl,
+                                    ircLineBreaks = ircLineBreaks,
+                                    dialogueLineBreaks = dialogueLineBreaks,
+                                    outsideBlack = outsideBlack,
+                                    dbTotal = shareDbTotal,
+                                    servedDate = shareServedDate,
+                                    quoteBackgroundArgb = shareQuoteBackgroundArgb,
+                                    colorizeNicks = colorizeNicks,
+                                    nickPalette = shareNickPalette,
+                                    noveltyLocals = shareNoveltyLocals,
+                                    ratingFormat = shareRatingFormat
+                                )
+                            }
+                            onDismiss()
+                        } else {
+                            showCardPicker = true
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Filled.Download, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Save image to phone")
                 }
             }
         },

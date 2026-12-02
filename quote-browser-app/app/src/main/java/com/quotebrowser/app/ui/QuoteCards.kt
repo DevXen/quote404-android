@@ -1,7 +1,11 @@
 package com.quotebrowser.app.ui
 
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.media.MediaScannerConnection
+import android.os.Environment
+import android.provider.MediaStore
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
@@ -2594,6 +2598,113 @@ suspend fun shareBitmap(
 }
 
 /**
+ * v1.92.1: writes [bitmap] as a PNG into the device gallery, in
+ * Pictures/Quote404, so a quote card can be kept on the phone without
+ * sharing it anywhere. Does NOT recycle the bitmap (the caller owns it).
+ * Returns true on success. On API 29+ this goes through MediaStore and
+ * needs no permission; below that it writes to the app's external
+ * Pictures folder and asks the media scanner to index it.
+ */
+suspend fun writeBitmapToGallery(
+    context: Context,
+    bitmap: Bitmap,
+    fileName: String
+): Boolean = withContext(Dispatchers.IO) {
+    try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val values = ContentValues().apply {
+                put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
+                put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+                put(
+                    MediaStore.Images.Media.RELATIVE_PATH,
+                    Environment.DIRECTORY_PICTURES + "/Quote404"
+                )
+                put(MediaStore.Images.Media.IS_PENDING, 1)
+            }
+            val resolver = context.contentResolver
+            val uri = resolver.insert(
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values
+            ) ?: return@withContext false
+            try {
+                resolver.openOutputStream(uri)?.use { out ->
+                    bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+                } ?: return@withContext false
+                values.clear()
+                values.put(MediaStore.Images.Media.IS_PENDING, 0)
+                resolver.update(uri, values, null, null)
+                true
+            } catch (e: Exception) {
+                runCatching { resolver.delete(uri, null, null) }
+                false
+            }
+        } else {
+            val dir = File(
+                context.getExternalFilesDir(Environment.DIRECTORY_PICTURES),
+                "Quote404"
+            ).apply { mkdirs() }
+            val file = File(dir, fileName)
+            file.outputStream().use { out ->
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+            }
+            MediaScannerConnection.scanFile(
+                context, arrayOf(file.absolutePath),
+                arrayOf("image/png"), null
+            )
+            true
+        }
+    } catch (e: Exception) {
+        false
+    }
+}
+
+/** v1.92.1: renders the designed card, then saves the PNG to the gallery. */
+suspend fun renderAndSaveQuoteCard(
+    context: Context,
+    quote: Quote,
+    style: QuoteCardStyle,
+    includeNumber: Boolean = true,
+    includeRating: Boolean = false,
+    includeUrl: Boolean = false,
+    ircLineBreaks: Boolean = true,
+    dialogueLineBreaks: Boolean = true,
+    devXenCustomArt: Bitmap? = null,
+    sourceLabel: String? = null,
+    colorizeNicks: Boolean = false,
+    nickPalette: NickPalette? = null
+) {
+    try {
+        val rendered = renderQuoteCardForShare(
+            context, quote, style,
+            includeNumber = includeNumber,
+            includeRating = includeRating,
+            includeUrl = includeUrl,
+            ircLineBreaks = ircLineBreaks,
+            dialogueLineBreaks = dialogueLineBreaks,
+            devXenCustomArt = devXenCustomArt,
+            sourceLabel = sourceLabel,
+            colorizeNicks = colorizeNicks,
+            nickPalette = nickPalette
+        )
+        val ok = try {
+            writeBitmapToGallery(
+                context, rendered,
+                "quote-${quote.number}-${style.name.lowercase()}.png"
+            )
+        } finally {
+            rendered.recycle()
+        }
+        Toast.makeText(
+            context,
+            if (ok) "Saved to Pictures/Quote404" else "Couldn't save card",
+            Toast.LENGTH_SHORT
+        ).show()
+    } catch (e: Exception) {
+        if (e is CancellationException) throw e
+        Toast.makeText(context, "Couldn't render card", Toast.LENGTH_SHORT).show()
+    }
+}
+
+/**
  * v1.61.16: renders the designed share card bitmap (artwork decoded and
  * recycled here). The share sheet and the share preview both render
  * through this so the preview shows exactly what gets shared.
@@ -4192,7 +4303,31 @@ fun QuoteCardStyleDialog(
                 }
             },
             confirmButton = {
-                TextButton(
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    // v1.92.1: keep the card on the phone without sharing —
+                    // saves the previewed bitmap to Pictures/Quote404 and
+                    // leaves the preview open (Share still works after).
+                    if (onExportBitmap == null) {
+                        TextButton(
+                            onClick = {
+                                val bmp = previewBitmap ?: return@TextButton
+                                val name = previewFileName
+                                shareScope.launch {
+                                    val ok = writeBitmapToGallery(
+                                        context, bmp, name
+                                    )
+                                    Toast.makeText(
+                                        context,
+                                        if (ok) "Saved to Pictures/Quote404"
+                                        else "Couldn't save card",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            },
+                            enabled = previewBitmap != null
+                        ) { Text("Save") }
+                    }
+                    TextButton(
                     onClick = {
                         val bmp = previewBitmap
                         val name = previewFileName
@@ -4226,6 +4361,7 @@ fun QuoteCardStyleDialog(
                     },
                     enabled = previewBitmap != null
                 ) { Text(if (onExportBitmap != null) "Save" else "Share") }
+                }
             },
             dismissButton = {
                 TextButton(onClick = { closePreview() }) { Text("Back") }
@@ -4799,6 +4935,62 @@ suspend fun renderAndShareSiteQuoteCard(
         )
     } catch (e: Exception) {
         // v1.61: never report cancellation as a render failure.
+        if (e is CancellationException) throw e
+        Toast.makeText(context, "Couldn't render site card", Toast.LENGTH_SHORT).show()
+    }
+}
+
+/** v1.92.1: renders the site-styled card, then saves the PNG to the gallery. */
+suspend fun renderAndSaveSiteQuoteCard(
+    context: Context,
+    quote: Quote,
+    siteStyle: SiteStyle,
+    includeNumber: Boolean = true,
+    includeRating: Boolean = true,
+    ircLineBreaks: Boolean = true,
+    dialogueLineBreaks: Boolean = true,
+    outsideBlack: Boolean = false,
+    dbTotal: Int? = null,
+    servedDate: String? = null,
+    quoteBackgroundArgb: Int? = null,
+    includeUrl: Boolean = false,
+    colorizeNicks: Boolean = false,
+    nickPalette: NickPalette? = null,
+    hideTldInHeader: Boolean = false,
+    noveltyLocals: NoveltyExportLocals? = null,
+    ratingFormat: String? = null
+) {
+    try {
+        val rendered = renderSiteQuoteCardForShare(
+            context, quote, siteStyle,
+            includeNumber = includeNumber,
+            includeRating = includeRating,
+            ircLineBreaks = ircLineBreaks,
+            dialogueLineBreaks = dialogueLineBreaks,
+            outsideBlack = outsideBlack,
+            dbTotal = dbTotal,
+            servedDate = servedDate,
+            quoteBackgroundArgb = quoteBackgroundArgb,
+            includeUrl = includeUrl,
+            colorizeNicks = colorizeNicks,
+            nickPalette = nickPalette,
+            hideTldInHeader = hideTldInHeader,
+            noveltyLocals = noveltyLocals,
+            ratingFormat = ratingFormat
+        )
+        val ok = try {
+            writeBitmapToGallery(
+                context, rendered, "quote-${quote.number}-site.png"
+            )
+        } finally {
+            rendered.recycle()
+        }
+        Toast.makeText(
+            context,
+            if (ok) "Saved to Pictures/Quote404" else "Couldn't save card",
+            Toast.LENGTH_SHORT
+        ).show()
+    } catch (e: Exception) {
         if (e is CancellationException) throw e
         Toast.makeText(context, "Couldn't render site card", Toast.LENGTH_SHORT).show()
     }
